@@ -216,6 +216,16 @@ class ApiContract(unittest.TestCase):
                 if status == 429:
                     self.assertEqual(r.headers.get("retry-after"), "17")
 
+    def test_api_prefix_is_accepted(self):
+        """Vercel forwards /api/* with the prefix kept; the Vite proxy strips it."""
+        for path in ("/health", "/api/health"):
+            with self.subTest(path=path):
+                r = self.client.get(path)
+                self.assertEqual(r.status_code, 200)
+                self.assertTrue(r.json()["pipeline_loaded"])
+        self.assertEqual(self.client.get("/api/taxonomy").json(), self.client.get("/taxonomy").json())
+        self.assertEqual(self.client.get("/apix/health").status_code, 404)
+
     def test_real_reply_cache_untouched(self):
         self.post(message="cache isolation probe")
         size = self.real_cache.stat().st_size if self.real_cache.exists() else None

@@ -1,0 +1,27 @@
+# Vercel CLI uploads ignore .gitignore, so this is an allowlist: only what the
+# web app (frontend/) and the API (api/, src/, configs/, a few runs/ files) need.
+# Never uploads .env, the virtualenvs, data/ or notebooks/.
+/*
+!/api
+!/src
+!/configs
+!/frontend
+!/runs
+!/pyproject.toml
+!/uv.lock
+!/.python-version
+!/vercel.json
+
+# Inside the allowed folders: the API reads only these runs/ subfolders.
+/runs/*
+!/runs/classifier
+!/runs/taxonomy
+!/runs/retrieval
+!/runs/agent
+
+/frontend/node_modules
+/frontend/dist
+**/__pycache__
+**/*.pyc
+**/.env
+**/.env.*

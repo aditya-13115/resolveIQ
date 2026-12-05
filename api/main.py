@@ -28,6 +28,28 @@ log = logging.getLogger("uvicorn.error")
 
 app = FastAPI(title="ResolveIQ API", version="0.1.0")
 
+
+class StripApiPrefix:
+    """Serve /api/* as /*.
+
+    Locally the Vite dev proxy removes the /api prefix; on Vercel the request
+    reaches this app with the prefix kept, so the same routes answer both.
+    """
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] in ("http", "websocket"):
+            path = scope.get("path", "")
+            if path == "/api" or path.startswith("/api/"):
+                path = path[4:] or "/"
+                scope = {**scope, "path": path, "raw_path": path.encode()}
+        await self.app(scope, receive, send)
+
+
+app.add_middleware(StripApiPrefix)
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],

@@ -305,3 +305,14 @@ Append-only. IDs increase; never reuse one. Linked from `AGENT_WORK_LOG.md`.
 - **Classification:** PRE-EXISTING
 - **Resolution:** this push removes it from the file. It stays in history; the owner must revoke it in the Groq console. History was not rewritten (not authorised).
 - **Status:** OPEN (owner action: revoke the key)
+
+## [2026-12-05] ERR-028: First Vercel deploy answered 404 on every /api route
+
+- **Context:** production deploy 1 (`resolveiq-oxvp0vlp2…`), `GET /api/health`.
+- **Expected:** 200 `{"status":"ok","pipeline_loaded":true}`.
+- **Observed:** FastAPI's own 404 `{"detail":"Not Found"}`; runtime logs show the function received `/api/health`.
+- **Classification:** INTRODUCED (deployment config)
+- **Root cause:** the service-level `request.path` transform in `vercel.json` was not applied, so the app saw the `/api` prefix that the local Vite proxy strips.
+- **Resolution:** `api/main.py` `StripApiPrefix` ASGI wrapper serves `/api/*` as `/*`; the unused transform was removed from `vercel.json`.
+- **Verification:** `tests/test_api_contract.py::test_api_prefix_is_accepted` PASS; production deploy 2: `/api/health` 200 with the pipeline loaded, `/api/taxonomy` 200, one live `/api/classify` 200 (`delay_compensation`, auto reply, `api_status: ok`, 2.9 s).
+- **Status:** RESOLVED

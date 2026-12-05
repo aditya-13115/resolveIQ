@@ -652,6 +652,16 @@ eval run (see `evals/README.md`).
 
 The frontend proxies `/api/*` to the FastAPI server on port `8000`.
 
+### Deploy (Vercel)
+
+Live at https://resolveiq-eight.vercel.app. `vercel.json` defines two services in one
+project: `web` (the Vite app in `frontend/`) and `api` (`api.main:app`, Python 3.13), with
+`/api/*` routed to the API, which accepts the `/api` prefix itself. `.vercelignore` is an
+allowlist, because the CLI does not read `.gitignore`: it never uploads `.env`, `data/` or
+the virtualenvs. The only secret is `GROQ_API_KEY`, set as a Vercel environment variable.
+Served replies are cached in the function's temp directory there. Deploy with
+`vercel deploy --prod`.
+
 ---
 
 ## Setup

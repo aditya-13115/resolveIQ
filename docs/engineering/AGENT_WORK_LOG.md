@@ -103,3 +103,15 @@ Append-only. One entry per task.
 - **Errors:** ERR-025 (mitigated), ERR-026 (resolved in code), ERR-027 (open, owner action).
 - **Remaining risks:** dev numbers in the tab predate the new routing rules (labelled); the Groq daily quota is nearly used, so the deployed site may answer "rate-limited" until it rolls over.
 - **Outcome:** in progress (deploy entry follows).
+
+## [2026-12-05] Task: Deploy on Vercel (continued)
+
+- **Pushed:** 6 commits to `origin/main` (`a27c7a9..788f4cc`), no AI attribution; the owner's own line in `cache/api_generated_replies.jsonl` left uncommitted.
+- **Vercel:** project `resolveiq` in team "Aditya's projects" (owner's choice). GitHub auto-connect failed (Vercel has no access to the repo), so deploys are from the CLI. `GROQ_API_KEY` added for Production as a Secret, piped from `.env` and never printed. `vercel link` added `.vercel` and `.env*` to `.gitignore`; `!.env.example` added so the template stays visible.
+- **Config:** `vercel.json` (services `web` = `frontend/`, `api` = `api.main:app`; rewrites `/api/*` → api, rest → web), `.vercelignore` allowlist (no `.env`, `data/`, notebooks or virtualenvs), `api/main.py` `/api` prefix handling (ERR-028).
+- **Checks run:**
+  - `python -m unittest discover -s tests -t .` — PASS, 61 tests.
+  - Production (`https://resolveiq-eight.vercel.app`), unauthenticated: `/` 200, `/logo.svg` 200, fonts 200, `/api/health` 200 (`pipeline_loaded: true`, cold start 7.7 s), `/api/taxonomy` 200, one `/api/classify` 200 with a generated reply (2.9 s).
+  - Browser on production: three fonts loaded, taxonomy loaded, tab icon `/logo.svg`, Evaluation tab shows 23 / 24, 0.78, 68%, 1.7 s; no console errors.
+- **Remaining risks:** Groq free-tier daily tokens nearly used today (ERR-025), so visitors may see "rate-limited" until it rolls over; anyone with the link can spend the quota (owner chose public); the replies cache in `/tmp` is per instance and lost on cold starts; old key in git history must be revoked (ERR-027).
+- **Outcome:** COMPLETE.

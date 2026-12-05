@@ -31,3 +31,7 @@ node_modules/
 .DS_Store
 Thumbs.db
 data/interim/threads_sample.pkl
+.vercel
+.env*
+
+!.env.example
