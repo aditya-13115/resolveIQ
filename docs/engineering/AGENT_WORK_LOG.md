@@ -115,3 +115,12 @@ Append-only. One entry per task.
   - Browser on production: three fonts loaded, taxonomy loaded, tab icon `/logo.svg`, Evaluation tab shows 23 / 24, 0.78, 68%, 1.7 s; no console errors.
 - **Remaining risks:** Groq free-tier daily tokens nearly used today (ERR-025), so visitors may see "rate-limited" until it rolls over; anyone with the link can spend the quota (owner chose public); the replies cache in `/tmp` is per instance and lost on cold starts; old key in git history must be revoked (ERR-027).
 - **Outcome:** COMPLETE.
+
+## [2026-12-06] Task: Show the deployed link on GitHub
+
+- **User request:** "in github there is no deployed link for this add this and push".
+- **Changes made:** `README.md` — "Live demo" line under the project description, linking the production URL and the Evaluation tab, with a note that the free-tier LLM can be rate-limited.
+- **Checks run:** `curl` on `/` and `/api/health` — both 200; README line endings unchanged (CRLF on every line).
+- **Not done:** the repo's About "Website" field needs the GitHub API, and `gh` is not logged in (`gh auth status`). The owner can set it with the gear icon next to About, or log in so `gh repo edit --homepage` can be run.
+- **Errors:** None encountered.
+- **Outcome:** COMPLETE for the README; About field pending owner action.

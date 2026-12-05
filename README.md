@@ -6,6 +6,8 @@
 
 A selective, evaluation-first customer-support agent for **GWRHelp (Great Western Railway)** built on the **Customer Support on Twitter (TWCS)** dataset.
 
+**Live demo:** [resolveiq-eight.vercel.app](https://resolveiq-eight.vercel.app) (the [Evaluation tab](https://resolveiq-eight.vercel.app/#/eval) shows how it scores). It runs on a free-tier LLM, so at busy times it may answer "rate-limited".
+
 ResolveIQ takes a customer message and runs it through a frozen pipeline:
 
 1. classify the customer's intent,
