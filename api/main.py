@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+import logging
 import sys
 from pathlib import Path
 
@@ -22,6 +24,8 @@ except ImportError:
 
 from api.pipeline import Pipeline  # noqa: E402
 
+log = logging.getLogger("uvicorn.error")
+
 app = FastAPI(title="ResolveIQ API", version="0.1.0")
 
 app.add_middleware(
@@ -41,6 +45,65 @@ def _startup() -> None:
     print(f"[api] pipeline loaded. "
           f"{len(_pipeline.corpus)} corpus docs, "
           f"{len(_pipeline.intent_names)} intents.")
+
+
+def _client_error(exc: Exception) -> HTTPException:
+    """Map a pipeline failure to a client-safe HTTP error.
+
+    The browser gets a plain sentence; the exception itself stays in the
+    server log so internal details never reach the client.
+    """
+    try:
+        import groq
+    except ImportError:  # pragma: no cover - groq is a declared dependency
+        groq = None
+
+    if groq is not None:
+        if isinstance(exc, groq.RateLimitError):
+            retry_after = None
+            if getattr(exc, "response", None) is not None:
+                retry_after = exc.response.headers.get("retry-after")
+            return HTTPException(
+                status_code=429,
+                detail="The language model is rate-limited. "
+                       "Try again in about a minute.",
+                headers={"Retry-After": retry_after} if retry_after else None,
+            )
+        if isinstance(exc, (groq.AuthenticationError,
+                            groq.PermissionDeniedError)):
+            return HTTPException(
+                status_code=503,
+                detail="The language model key was rejected. "
+                       "Check GROQ_API_KEY in .env.",
+            )
+        if isinstance(exc, groq.APIConnectionError):  # includes timeouts
+            return HTTPException(
+                status_code=502,
+                detail="Couldn't reach the language model. "
+                       "Check the connection and try again.",
+            )
+        if isinstance(exc, groq.APIStatusError):
+            return HTTPException(
+                status_code=502,
+                detail="The language model returned an error. "
+                       "Try again shortly.",
+            )
+    if isinstance(exc, json.JSONDecodeError):
+        return HTTPException(
+            status_code=502,
+            detail="The language model returned an unreadable answer. "
+                   "Try again.",
+        )
+    if "groq_api_key" in str(exc).lower():
+        return HTTPException(
+            status_code=503,
+            detail="No language model key is configured. "
+                   "Set GROQ_API_KEY in .env.",
+        )
+    return HTTPException(
+        status_code=500,
+        detail="The agent failed unexpectedly. Details are in the API log.",
+    )
 
 
 class ClassifyRequest(BaseModel):
@@ -78,4 +141,5 @@ def classify(req: ClassifyRequest) -> dict:
             force_escalate=req.force_escalate,
         )
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"{type(e).__name__}: {e}")
+        log.exception("POST /classify failed")
+        raise _client_error(e) from e

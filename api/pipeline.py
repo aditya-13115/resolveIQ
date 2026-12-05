@@ -7,7 +7,9 @@ src/support_agent/.
 from __future__ import annotations
 
 import json
+import logging
 import os
+import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -20,8 +22,48 @@ from support_agent.generation.generator import Generator
 from support_agent.escalation.policy import (
     EscalationConfig, decide, calibrate_confidence,
 )
+from support_agent.escalation.sensitive import sensitive_topics
 
 GROQ_BASE_URL = "https://api.groq.com/openai/v1"
+
+log = logging.getLogger(__name__)
+
+
+def reply_cache_path(root: Path) -> Path:
+    """Where served replies are cached.
+
+    The repo file by default. RESOLVEIQ_REPLY_CACHE moves it; on Vercel
+    (VERCEL is set) only the temp directory is writable, so it goes there.
+    A failed cache write would otherwise fail every reply.
+    """
+    override = os.environ.get("RESOLVEIQ_REPLY_CACHE", "").strip()
+    if override:
+        return Path(override)
+    if os.environ.get("VERCEL"):
+        return Path(tempfile.gettempdir()) / "resolveiq_api_generated_replies.jsonl"
+    return root / "cache" / "api_generated_replies.jsonl"
+
+
+class UnusableClassifierAnswer(ValueError):
+    """The classifier model answered, but not with a usable intent object."""
+
+
+def _is_unusable_answer(exc: Exception) -> bool:
+    """True when the model answered but its answer can't be used.
+
+    Covers a reply that isn't JSON, a JSON value that isn't the expected
+    object, and Groq's JSON-mode refusal (HTTP 400 `json_validate_failed`).
+    Rate limits, auth and connection errors are NOT included: those are
+    infrastructure problems the API still reports as errors.
+    """
+    if isinstance(exc, (json.JSONDecodeError, UnusableClassifierAnswer)):
+        return True
+    body = getattr(exc, "body", None)
+    if isinstance(body, dict):
+        err = body.get("error", body)
+        if isinstance(err, dict) and err.get("code") == "json_validate_failed":
+            return True
+    return "json_validate_failed" in str(exc)
 
 
 @dataclass
@@ -33,6 +75,10 @@ class Pipeline:
     retriever_cfg: dict = field(default_factory=dict)
     agent_cfg: dict = field(default_factory=dict)
     esc_cfg: EscalationConfig | None = None
+    # Served-only rule (not in the frozen 06 policy): escalate messages that
+    # mention safety, health, accessibility, legal, money-dispute, personal
+    # data, written-promise or formal-complaint topics. See sensitive.py.
+    sensitive_content_rule: bool = True
 
     def __post_init__(self):
         self.root = Path(self.root)
@@ -85,7 +131,7 @@ class Pipeline:
         )
         self.generator = Generator(
             model=self.agent_cfg.get("generator_model", "openai/gpt-oss-20b"),
-            cache_path=self.root / "cache" / "api_generated_replies.jsonl",
+            cache_path=reply_cache_path(self.root),
         )
 
     def _load_escalation(self) -> None:
@@ -137,10 +183,15 @@ class Pipeline:
     def _classify(self, message: str) -> dict:
         system = self._build_classifier_prompt()
         raw = self._call_classifier(message, system)
+        if not isinstance(raw, dict):
+            raise UnusableClassifierAnswer("classifier answer is not a JSON object")
         intent = str(raw.get("intent", "")).strip()
-        conf = float(raw.get("confidence", 0.0) or 0.0)
         alt = str(raw.get("alternative_intent", "")).strip()
-        alt_c = float(raw.get("alternative_confidence", 0.0) or 0.0)
+        try:
+            conf = float(raw.get("confidence", 0.0) or 0.0)
+            alt_c = float(raw.get("alternative_confidence", 0.0) or 0.0)
+        except (TypeError, ValueError) as e:
+            raise UnusableClassifierAnswer("classifier confidence is not a number") from e
         if intent not in self.intent_names:
             intent, conf = "other", 0.0
         if alt not in self.intent_names:
@@ -204,8 +255,18 @@ class Pipeline:
 
     def run(self, message: str, top_k: int = 5,
             force_escalate: bool = False) -> dict:
-        # 1. classify
-        cls = self._classify(message)
+        # 1. classify. If the model answers with something unusable, the
+        # message goes to a person (fail safe) instead of failing the request.
+        classifier_failed = False
+        try:
+            cls = self._classify(message)
+        except Exception as e:
+            if not _is_unusable_answer(e):
+                raise
+            log.warning("classifier answer unusable (%s); escalating", type(e).__name__)
+            classifier_failed = True
+            cls = {"intent": "other", "confidence": 0.0,
+                   "alternative_intent": "", "alternative_confidence": 0.0}
         conf_cal = calibrate_confidence(cls["confidence"], self.reliability)
 
         # 2. retrieve
@@ -226,9 +287,14 @@ class Pipeline:
 
         corpus_coverage = int(cls["intent"] in set(self.corpus.intents))
 
-        # 3. escalate?
+        # 3. escalate? Served-only checks first, then the frozen 06 policy.
+        topics = sensitive_topics(message) if self.sensitive_content_rule else []
         if force_escalate:
             escalated, reason = True, "force"
+        elif classifier_failed:
+            escalated, reason = True, "classifier_failed"
+        elif topics:
+            escalated, reason = True, "sensitive_content"
         else:
             escalated, reason = decide(
                 {
@@ -261,6 +327,12 @@ class Pipeline:
             "retrieved": precedents,
             "escalated": escalated,
             "escalation_reason": reason,
+            "sensitive_topics": topics,
+            "escalation_config": {
+                **self.esc_cfg.to_dict(),
+                "escalate_on_sensitive_content": self.sensitive_content_rule,
+                "escalate_on_classifier_failure": True,
+            },
             "reply": reply,
             "used_precedent_ranks": used_ranks,
             "grounded": grounded,

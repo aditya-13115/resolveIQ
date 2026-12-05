@@ -505,14 +505,12 @@ class Generator:
             f"{last_err}"
         )
 
-        fallback = {
+        # A failure is not cached: the next request for the same message
+        # must try the model again instead of replaying this fallback.
+        return {
             "reply": "",
             "used_precedent_ranks": [],
             "grounded": False,
             "confidence": 0.0,
             "api_status": "failed",
         }
-
-        self.cache[key] = fallback
-
-        return fallback
