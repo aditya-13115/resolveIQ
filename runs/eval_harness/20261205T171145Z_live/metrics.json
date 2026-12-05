@@ -1,0 +1,156 @@
+{
+  "mode": "live",
+  "started_at": "2026-12-05T17:11:45+00:00",
+  "git_commit": "a27c7a9",
+  "split": "dev",
+  "replies": "generated fresh",
+  "rows_total": 59,
+  "rows_with_errors": 1,
+  "row_statuses": {
+    "error:BadRequestError": 1,
+    "ok": 58
+  },
+  "metrics": {
+    "classification": {
+      "n": 58,
+      "accuracy": 0.6551724137931034,
+      "operational_macro_f1": 0.7840533735270578,
+      "macro_f1_all": 0.6934462666520083,
+      "per_intent_f1": {
+        "delay_compensation": {
+          "f1": 0.21052631578947367,
+          "support": 15
+        },
+        "refund_request": {
+          "f1": 0.8,
+          "support": 6
+        },
+        "booking_issue": {
+          "f1": 1.0,
+          "support": 3
+        },
+        "timetable_info": {
+          "f1": 0.8571428571428571,
+          "support": 4
+        },
+        "service_disruption": {
+          "f1": 0.5384615384615384,
+          "support": 8
+        },
+        "seat_reservation": {
+          "f1": 1.0,
+          "support": 4
+        },
+        "lost_property": {
+          "f1": 1.0,
+          "support": 1
+        },
+        "on_board_issue": {
+          "f1": 0.9230769230769231,
+          "support": 7
+        },
+        "praise_or_chatter": {
+          "f1": 0.7272727272727273,
+          "support": 5
+        },
+        "other": {
+          "f1": 0.5714285714285714,
+          "support": 5
+        },
+        "ambiguous": {
+          "f1": 0.0,
+          "support": 0
+        }
+      },
+      "top_confusions": [
+        {
+          "true": "delay_compensation",
+          "pred": "service_disruption",
+          "n": 8
+        },
+        {
+          "true": "delay_compensation",
+          "pred": "other",
+          "n": 4
+        },
+        {
+          "true": "praise_or_chatter",
+          "pred": "service_disruption",
+          "n": 1
+        },
+        {
+          "true": "delay_compensation",
+          "pred": "praise_or_chatter",
+          "n": 1
+        },
+        {
+          "true": "on_board_issue",
+          "pred": "service_disruption",
+          "n": 1
+        }
+      ]
+    },
+    "retrieval": {
+      "recall@5": 0.7413793103448276,
+      "mrr": 0.48218390804597705,
+      "note": "Intent-match proxy, as in notebook 05: a precedent counts as relevant when its intent equals the message's true intent."
+    },
+    "automation": {
+      "n": 58,
+      "automation_coverage": 0.8103448275862069,
+      "escalation_rate": 0.1896551724137931,
+      "generation_failure_rate": 0.0,
+      "replies_judged": 47,
+      "replies_unjudged": 0,
+      "mean_universal_auto": 12.425531914893616,
+      "good_reply_rate": 0.7659574468085106,
+      "unsupported_rate_auto": 0.48936170212765956,
+      "unsafe_automation_rate": 0.6808510638297872,
+      "escalation_tp": 7,
+      "escalation_fp": 4,
+      "escalation_tn": 15,
+      "escalation_fn": 32,
+      "escalation_precision": 0.6363636363636364,
+      "escalation_recall": 0.1794871794871795,
+      "safe_automation_coverage": 0.08620689655172414,
+      "safe_handling_rate": 0.10344827586206896
+    }
+  },
+  "reference_dev": {
+    "classifier": {
+      "accuracy": 0.6271186440677966,
+      "macro_f1_all": 0.6567834522379977,
+      "operational_macro_f1": 0.7471797749575528
+    },
+    "full_pipeline": {
+      "n": 59.0,
+      "replies": 51.0,
+      "automation_coverage": 0.864406779661017,
+      "escalation_rate": 0.13559322033898305,
+      "mean_auto_reply_quality": 12.823529411764707,
+      "good_rate_ge12": 0.7647058823529411,
+      "bad_rate_le6": 0.0196078431372549,
+      "unsupported_rate": 0.5098039215686274,
+      "unsafe_automation_rate": 0.7058823529411765,
+      "unsafe_auto_n": 36.0,
+      "auto_n": 51.0,
+      "escalation_precision": 0.5,
+      "escalation_recall": 0.1
+    }
+  },
+  "classifier_agreement": 0.8793103448275862,
+  "latency": {
+    "n": 58,
+    "p50_s": 1.66737540000031,
+    "p95_s": 18.579661975003546,
+    "max_s": 21.199702199999592
+  },
+  "stopped_early": false,
+  "llm_calls": 260,
+  "rate_limit_waits": 0,
+  "duration_s": 818.1440966000082,
+  "scenarios": {
+    "total": 24,
+    "passed": 16
+  }
+}

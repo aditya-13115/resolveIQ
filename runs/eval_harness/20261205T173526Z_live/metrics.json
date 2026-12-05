@@ -1,0 +1,42 @@
+{
+  "mode": "live",
+  "started_at": "2026-12-05T17:35:26+00:00",
+  "git_commit": "a27c7a9",
+  "split": null,
+  "policy": "as served: classifier-failure and sensitive-content rules, then the frozen 06 policy",
+  "replies": "generated fresh",
+  "rows_total": 0,
+  "rows_with_errors": 0,
+  "row_statuses": {},
+  "metrics": null,
+  "reference_dev": {
+    "classifier": {
+      "accuracy": 0.6271186440677966,
+      "macro_f1_all": 0.6567834522379977,
+      "operational_macro_f1": 0.7471797749575528
+    },
+    "full_pipeline": {
+      "n": 59.0,
+      "replies": 51.0,
+      "automation_coverage": 0.864406779661017,
+      "escalation_rate": 0.13559322033898305,
+      "mean_auto_reply_quality": 12.823529411764707,
+      "good_rate_ge12": 0.7647058823529411,
+      "bad_rate_le6": 0.0196078431372549,
+      "unsupported_rate": 0.5098039215686274,
+      "unsafe_automation_rate": 0.7058823529411765,
+      "unsafe_auto_n": 36.0,
+      "auto_n": 51.0,
+      "escalation_precision": 0.5,
+      "escalation_recall": 0.1
+    }
+  },
+  "stopped_early": false,
+  "llm_calls": 54,
+  "rate_limit_waits": 0,
+  "duration_s": 173.42375699999684,
+  "scenarios": {
+    "total": 24,
+    "passed": 23
+  }
+}

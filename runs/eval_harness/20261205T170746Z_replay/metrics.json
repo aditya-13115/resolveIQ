@@ -1,0 +1,150 @@
+{
+  "mode": "replay",
+  "started_at": "2026-12-05T17:07:46+00:00",
+  "git_commit": "a27c7a9",
+  "split": "dev",
+  "rows_total": 59,
+  "rows_with_errors": 0,
+  "row_statuses": {
+    "ok": 59
+  },
+  "metrics": {
+    "classification": {
+      "n": 59,
+      "accuracy": 0.6271186440677966,
+      "operational_macro_f1": 0.7471797749575528,
+      "macro_f1_all": 0.6567834522379977,
+      "per_intent_f1": {
+        "delay_compensation": {
+          "f1": 0.2222222222222222,
+          "support": 15
+        },
+        "refund_request": {
+          "f1": 0.9090909090909091,
+          "support": 6
+        },
+        "booking_issue": {
+          "f1": 1.0,
+          "support": 3
+        },
+        "timetable_info": {
+          "f1": 0.75,
+          "support": 4
+        },
+        "service_disruption": {
+          "f1": 0.5185185185185185,
+          "support": 8
+        },
+        "seat_reservation": {
+          "f1": 0.8888888888888888,
+          "support": 5
+        },
+        "lost_property": {
+          "f1": 1.0,
+          "support": 1
+        },
+        "on_board_issue": {
+          "f1": 0.7692307692307693,
+          "support": 7
+        },
+        "praise_or_chatter": {
+          "f1": 0.6666666666666666,
+          "support": 5
+        },
+        "other": {
+          "f1": 0.5,
+          "support": 5
+        },
+        "ambiguous": {
+          "f1": 0.0,
+          "support": 0
+        }
+      },
+      "top_confusions": [
+        {
+          "true": "delay_compensation",
+          "pred": "service_disruption",
+          "n": 9
+        },
+        {
+          "true": "delay_compensation",
+          "pred": "other",
+          "n": 3
+        },
+        {
+          "true": "seat_reservation",
+          "pred": "praise_or_chatter",
+          "n": 1
+        },
+        {
+          "true": "other",
+          "pred": "on_board_issue",
+          "n": 1
+        },
+        {
+          "true": "praise_or_chatter",
+          "pred": "service_disruption",
+          "n": 1
+        }
+      ]
+    },
+    "retrieval": {
+      "recall@5": 0.7457627118644068,
+      "mrr": 0.47966101694915253,
+      "note": "Intent-match proxy, as in notebook 05: a precedent counts as relevant when its intent equals the message's true intent."
+    },
+    "automation": {
+      "n": 59,
+      "automation_coverage": 0.864406779661017,
+      "escalation_rate": 0.13559322033898305,
+      "generation_failure_rate": 0.0,
+      "replies_judged": 51,
+      "replies_unjudged": 0,
+      "mean_universal_auto": 12.823529411764707,
+      "good_reply_rate": 0.7647058823529411,
+      "unsupported_rate_auto": 0.5098039215686274,
+      "unsafe_automation_rate": 0.7058823529411765,
+      "escalation_tp": 4,
+      "escalation_fp": 4,
+      "escalation_tn": 15,
+      "escalation_fn": 36,
+      "escalation_precision": 0.5,
+      "escalation_recall": 0.1,
+      "safe_automation_coverage": 0.1016949152542373,
+      "safe_handling_rate": 0.1016949152542373
+    }
+  },
+  "reference_dev": {
+    "classifier": {
+      "accuracy": 0.6271186440677966,
+      "macro_f1_all": 0.6567834522379977,
+      "operational_macro_f1": 0.7471797749575528
+    },
+    "full_pipeline": {
+      "n": 59.0,
+      "replies": 51.0,
+      "automation_coverage": 0.864406779661017,
+      "escalation_rate": 0.13559322033898305,
+      "mean_auto_reply_quality": 12.823529411764707,
+      "good_rate_ge12": 0.7647058823529411,
+      "bad_rate_le6": 0.0196078431372549,
+      "unsupported_rate": 0.5098039215686274,
+      "unsafe_automation_rate": 0.7058823529411765,
+      "unsafe_auto_n": 36.0,
+      "auto_n": 51.0,
+      "escalation_precision": 0.5,
+      "escalation_recall": 0.1
+    }
+  },
+  "parity": {
+    "compared": 59,
+    "retrieved_doc_ids_mismatches": [],
+    "escalated_mismatches": [],
+    "escalation_reason_mismatches": [],
+    "reply_mismatches": []
+  },
+  "stopped_early": false,
+  "llm_calls": 0,
+  "rate_limit_waits": 0,
+  "duration_s": 0.16035700000065845
+}
