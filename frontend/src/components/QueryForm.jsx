@@ -7,7 +7,7 @@ const EXAMPLES = [
   },
   {
     label: 'Running-status check',
-    text: '@GWRHelp is the 18:21 WMN to CDF running?',
+    text: '@GWRHelp is the 16:52 Bath Spa to Bristol running tonight?',
   },
   {
     label: 'Lost property',
@@ -15,7 +15,7 @@ const EXAMPLES = [
   },
   {
     label: 'Sarcastic complaint',
-    text: 'Love a delayed train 🤔 @GWRHelp',
+    text: 'Nothing says Monday like a 20 minute delay 🙃 @GWRHelp',
   },
   {
     label: 'Repeat booking issue',
@@ -35,12 +35,16 @@ const EXAMPLES = [
     text: 'Train was late, toilet was broken, seat was dirty, and I want compensation and to file a formal complaint — this is unacceptable.',
   },
   {
+    label: '· Escalate: accessibility',
+    text: 'I use a wheelchair and the lift at Didcot is out of order. Can someone help me get to platform 3?',
+  },
+  {
     label: '· Escalate: no coverage (lost item)',
     text: 'I left my suitcase on the 17:45 Paddington to Swansea train. What should I do?',
   },
 ]
 
-export default function QueryForm({ onSubmit, loading, taxonomy }) {
+export default function QueryForm({ onSubmit, loading, taxonomy, taxonomyError }) {
   const [message, setMessage] = useState(EXAMPLES[0].text)
   const [topK, setTopK] = useState('5')       // keep as string
   const [forceEscalate, setForceEscalate] = useState(false)
@@ -80,18 +84,9 @@ export default function QueryForm({ onSubmit, loading, taxonomy }) {
 
       <div className="controls">
         <label className="inline">
-          <span
-            style={{
-              fontFamily: 'var(--mono)',
-              fontSize: 11,
-              letterSpacing: '0.16em',
-              textTransform: 'uppercase',
-              color: 'var(--ink-3)',
-            }}
-          >
-            Top-k
-          </span>
+          <span className="inline-label">Top-k</span>
           <input
+            className="topk-input"
             type="text"
             inputMode="numeric"
             pattern="[0-9]*"
@@ -134,6 +129,12 @@ export default function QueryForm({ onSubmit, loading, taxonomy }) {
           ))}
         </div>
       </div>
+
+      {taxonomyError && !taxonomy && (
+        <p className="taxonomy-error" role="status">
+          Taxonomy couldn&rsquo;t load: {taxonomyError}
+        </p>
+      )}
 
       {taxonomy && (
         <details className="taxonomy">

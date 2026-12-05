@@ -6,9 +6,10 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      // Dev proxy: /api/* → http://localhost:8000/*
+      // Dev proxy: /api/* → http://localhost:8000/* (override with
+      // RESOLVEIQ_API_URL when port 8000 is taken by another project).
       '/api': {
-        target: 'http://localhost:8000',
+        target: process.env.RESOLVEIQ_API_URL || 'http://localhost:8000',
         changeOrigin: true,
         rewrite: (p) => p.replace(/^\/api/, ''),
       },

@@ -80,6 +80,7 @@ export default function ResultPanel({ result }) {
   const generateStatus = result.escalated
     ? 'skip'
     : result.api_status === 'ok' ? 'ok' : 'fail'
+  const replyTone = result.escalated ? 'escalated' : generateStatus === 'fail' ? 'failed' : ''
 
   return (
     <div>
@@ -134,30 +135,27 @@ export default function ResultPanel({ result }) {
         />
       </div>
 
-      <div className={`reply-block ${result.escalated ? 'escalated' : ''}`}>
+      <div className={`reply-block ${replyTone}`}>
         <div className="head">
           {result.escalated ? 'Escalated' : 'Generated reply'}
         </div>
         <p className="body">
           {result.escalated
-            ? `Routed to a human agent. Reason: ${result.escalation_reason}.`
-            : (result.reply || '—')}
+            ? 'No reply drafted. The case goes to a human agent.'
+            : (result.reply || 'No reply was generated.')}
         </p>
-        {!result.escalated && (
+        {!result.escalated && result.api_status === 'ok' && (
           <div className="foot">
             {result.used_precedent_ranks?.length > 0 ? (
               <span>Cited precedents {result.used_precedent_ranks.join(', ')}</span>
             ) : (
               <span>No precedents cited</span>
             )}
-            {result.api_status && result.api_status !== 'ok' && (
-              <span className="warn">api · {result.api_status}</span>
-            )}
           </div>
         )}
       </div>
 
-      <h2 className="rubric" style={{ marginTop: 32 }}>
+      <h2 className="rubric rubric-spaced">
         Retrieved precedent · {result.retrieved.length}
       </h2>
       <ol className="precedents">

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <!-- ResolveIQ "Junction": one message line splits to auto-handle (green) or a person (amber). -->
+  <rect x="1.5" y="1.5" width="45" height="45" rx="11" fill="#0F4A34"/>
+  <path d="M8 30h13c7 0 9-12 18-12" stroke="#F4F1EA" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+  <path d="M21 30h18" stroke="#F4F1EA" stroke-width="3.4" stroke-linecap="round"/>
+  <circle cx="39" cy="18" r="3.8" fill="#C88A2B"/>
+  <circle cx="39" cy="30" r="3.8" fill="#7FA890"/>
+</svg>
