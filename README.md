@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="frontend/public/favicon.png" alt="ResolveIQ logo" width="120" />
+  <img src="frontend/public/logo.svg" alt="ResolveIQ logo" width="120" />
 </p>
 
 # ResolveIQ
@@ -645,6 +645,11 @@ The interface exposes:
 - generated reply or escalation reason,
 - frozen evaluation headline metrics.
 
+An **Evaluation** tab (`#/eval`) shows how the served pipeline scores on dev (live run),
+next to the frozen pipeline, plus the frozen one-shot test result explained in plain words
+and every scenario with pass/fail. Refresh it with `python -m evals.export_ui` after a live
+eval run (see `evals/README.md`).
+
 The frontend proxies `/api/*` to the FastAPI server on port `8000`.
 
 ---
@@ -798,6 +803,8 @@ ResolveIQ/
 │
 ├── frontend/                         # Vite + React review UI
 │   ├── public/
+│   │   ├── fonts/                    # self-hosted Fraunces, Source Sans 3, Source Code Pro (OFL)
+│   │   ├── logo.svg                  # logo and browser-tab icon
 │   │   ├── favicon.png
 │   │   └── favicon.svg
 │   ├── src/
